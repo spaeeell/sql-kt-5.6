@@ -1,0 +1,142 @@
+create or replace procedure Structure_Create ()
+language plpgsql
+as $$
+	begin
+	create table if not exists contract
+		(
+			number_contract serial not null constraint PK_contract primary key,
+			date_of_condusion_contract date not null 
+		);
+	create table if not exists group_schudule
+		(	
+			number_group_schudule serial not null constraint PK_group_schudule primary key,
+			format_group_schudule Varchar(50) not null,
+			break_group_schedule time not null,
+   			cabinet_number_group_schudule varchar(50) not null, 
+			id_group_schedule int not null
+		);
+
+	create table if not exists training
+  		(
+   			id_training  serial not null constraint PK_training primary key,
+   			total_duration_of_treining date not null,
+   			tuitio_fees_training int not null,
+   			format_training Varchar(50) not null,
+   			number_contract_training Varchar(50) not null,
+   			skills_training Varchar(50) not null
+  		);
+	create table if not exists skills
+  		(
+   			unit_code_skills  serial not null constraint PK_skills primary key,
+   			qualification_skills varchar(255) not null
+  		);
+	create table if not exists skills_training
+  		(
+   			unit_code_skills  serial not null constraint PK_skills_training primary key
+    			references skills (unit_code_skills) on update cascade on delete cascade,
+   			id_skills_training serial not null references training (id_training)
+    			references training (id_training) on update cascade on delete cascade
+  		);
+	create table if not exists listener
+  		(
+   			login_listener  serial not null constraint PK_listener primary key,
+   			password_listener varchar(50) not null,
+   			snils_listener bigint not null,
+   			series_listener int not null, 
+   			number_listener int not null,
+   			birhtday_listener date not null,
+			got_by_listener Varchar(50) not null, 
+   			when_by_listener date not null,
+   			firstname_listener Varchar(50) not null,
+			middlename_listener Varchar(50) not null, 
+   			lastname_listener Varchar(50) not null,
+   			contact_info_listener bigint not null,
+			city_listener Varchar(50) not null, 
+   			street_listener Varchar(50) not null,
+   			house_listener Varchar(50) not null
+  		);
+	create table if not exists training_lestener
+		(
+			id_training serial not null constraint PK_training_listener primary key
+				references training (id_training) on update cascade on delete cascade,
+   			login_listener serial not null references listener (login_listener)
+				references listener (login_listener) on update cascade on delete cascade
+		);
+	create table if not exists credentials
+  		(
+   			login_credentials  serial not null constraint PK_credentials primary key
+    			references listener (login_listener) on update cascade on delete cascade,
+   			firstname_credentials Varchar(50) not null,
+   			middlename_credentials Varchar(50) not null,
+   			lastname_credentials Varchar(50)
+  		);
+
+
+ end;
+$$;
+
+CALL Structure_Create();
+
+
+create index if not exists index_login on credentials (login_credentials);
+create index if not exists index_fullname on credentials (firstname_credentials, middlename_credentials, lastname_credentials);
+create index if not exists index_infopasport on listener (snils_listener, series_listener, number_listener, contact_info_listener);
+create index if not exists index_address on listener (city_listener, street_listener, house_listener);
+create index if not exists index_training on training (total_duration_of_treining, tuitio_fees_training, skills_training);
+create index if not exists index_skill on skills (unit_code_skills, qualification_skills);
+create index if not exists index_group on group_schudule (number_group_schudule, id_group_schedule);
+create index if not exists index_contact on contract (number_contract);
+create index if not exists index_skiltrain on skills_training (unit_code_skills);
+create index if not exists index_trainlist on training_lestener (id_training);
+
+
+grant select on listener to rl_listener;
+grant usage, select on sequence listener_login_listener_seq to rl_listener;
+grant select on training to rl_listener;
+grant select on training_lestener to rl_listener;
+grant select on skills to rl_listener;
+grant select on skills_training to rl_listener;
+grant select on group_schudule to rl_listener;
+
+
+grant select, insert, update on listener to rl_teacher;
+grant select, update on training to rl_teacher;
+grant select, insert on training_lestener to rl_teacher;
+grant select, insert, update on skills to rl_teacher;
+grant select, insert, update on skills_training to rl_teacher;
+grant select, insert, update on group_schudule to rl_teacher;
+
+
+grant select, insert, update on listener to rl_worker;
+grant select, insert on training to rl_worker;
+grant select, insert on training_lestener to rl_worker;
+grant update on skills to rl_worker;
+grant update on skills_training to rl_worker;
+grant select, insert, update, delete on contract to rl_worker;
+grant update on group_schudule to rl_worker;
+grant select, insert, update on credentials to rl_worker;
+
+
+grant insert, delete on listener to rl_chief;
+grant select, insert, update, delete on training to rl_chief;
+grant insert, update on training_lestener to rl_chief;
+grant insert, update on skills to rl_chief;
+grant insert, update on skills_training to rl_chief;
+grant select, insert, update, delete on contract to rl_chief;
+grant update, delete on group_schudule to rl_chief;
+grant select, insert, update, delete on credentials to rl_chief;
+
+
+grant select, insert, update, delete on listener to rl_administrator;
+grant select, insert, update, delete on training to rl_administrator;
+grant select, insert, update, delete on training_lestener to rl_administrator;
+grant select, insert, update, delete on skills to rl_administrator;
+grant select, insert, update, delete on skills_training to rl_administrator;
+grant select, insert, update, delete on contract to rl_administrator;
+grant delete on group_schudule to rl_administrator;
+grant select, insert, update, delete on credentials to rl_administrator;
+
+
+
+select * from listener;
+select * from credentials;
